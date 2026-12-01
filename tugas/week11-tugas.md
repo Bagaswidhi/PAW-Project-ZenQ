@@ -1,8 +1,8 @@
 # Tugas Praktikum 11 — Unit Testing & Integration Testing
 
-**Project:** PAW-Project-ZenQ (ZenQ Store)
-**Nama / NIM:** Basna Yanti Djakiman / 20240140238
-**Test runner:** Vitest + Supertest, coverage provider `@vitest/coverage-v8`
+- **Project:** PAW-Project-ZenQ (ZenQ Store)
+- **Nama / NIM:** Basna Yanti Djakiman / 20240140238
+- **Test runner:** Vitest + Supertest, coverage provider `@vitest/coverage-v8`
 
 ## Cara Menjalankan
 
@@ -61,6 +61,8 @@ Perintah: `npm run coverage`
 
 ![Hasil Code Coverage](screenshots/coverage.png)
 
+| Metrik | Hasil |
+| :--- | :--- |
 | Statements | 97.24% |
 | Branches | 95.27% |
 | Functions | 95.83% |
