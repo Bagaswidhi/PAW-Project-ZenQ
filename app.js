@@ -28,12 +28,17 @@ app.use('/api/chat', chatRoutes);
 app.use('/api', apiRoutes);
 app.use('/', webRoutes);
 
-// Jalankan Server
-app.listen(config.PORT, () => {
-  console.log(`===============================================`);
-  console.log(`🚀 ${config.APP_NAME} Berhasil Dijalankan!`);
-  console.log(`🌐 Frontend  : http://localhost:${config.PORT}`);
-  console.log(`🔌 API Status: http://localhost:${config.PORT}/api/status`);
-  console.log(`🔌 API Produk: http://localhost:${config.PORT}/api/produk`);
-  console.log(`===============================================`);
-});
+// Jalankan Server hanya jika file ini dijalankan langsung (node app.js / nodemon app.js).
+// Saat di-require oleh test (Supertest), server tidak di-listen agar port tidak bentrok.
+if (require.main === module) {
+  app.listen(config.PORT, () => {
+    console.log(`===============================================`);
+    console.log(`🚀 ${config.APP_NAME} Berhasil Dijalankan!`);
+    console.log(`🌐 Frontend  : http://localhost:${config.PORT}`);
+    console.log(`🔌 API Status: http://localhost:${config.PORT}/api/status`);
+    console.log(`🔌 API Produk: http://localhost:${config.PORT}/api/produk`);
+    console.log(`===============================================`);
+  });
+}
+
+module.exports = app;
