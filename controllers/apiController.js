@@ -59,16 +59,16 @@ const getProductById = async (req, res) => {
 // POST /api/produk
 const createProduct = async (req, res) => {
   try {
-    const { nama, kategori, prosesor, ram, storage, harga, stok } = req.body;
-
-    if (!nama || !kategori || !harga || !stok) {
+    const data = cleanBody(req.body);
+    const errors = validateProduct(data);
+    if (errors.length > 0) {
       return res.status(400).json({
         status: "fail",
-        message: "Field nama, kategori, harga, dan stok wajib diisi"
+        message: errors.join(', ')
       });
     }
 
-    const newProduct = await ProductModel.create(req.body);
+    const newProduct = await ProductModel.create(data);
     res.status(201).json({
       status: "success",
       message: "Produk berhasil ditambahkan ke database",

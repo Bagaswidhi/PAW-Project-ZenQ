@@ -142,8 +142,19 @@
                                 <!-- Tombol Edit & Hapus -->
                                 <div class="flex gap-2">
                                     <button
-                                        onclick="openEditModal('<%= product.id %>', '<%= product.nama %>', '<%= product.kategori %>', '<%= product.prosesor %>', '<%= product.ram %>', '<%= product.storage %>', '<%= product.harga %>', '<%= product.stok %>', '<%= product.rating %>', '<%= product.terjual %>', `<%= product.deskripsi %>`)"
-                                        class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-1.5 rounded text-xs transition"
+                                        type="button"
+                                        class="edit-product-btn flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-1.5 rounded text-xs transition"
+                                        data-product-id="<%= product.id %>"
+                                        data-product-name="<%= product.nama %>"
+                                        data-product-category="<%= product.kategori %>"
+                                        data-product-processor="<%= product.prosesor %>"
+                                        data-product-ram="<%= product.ram %>"
+                                        data-product-storage="<%= product.storage %>"
+                                        data-product-price="<%= product.harga %>"
+                                        data-product-stock="<%= product.stok %>"
+                                        data-product-rating="<%= product.rating %>"
+                                        data-product-sold="<%= product.terjual %>"
+                                        data-product-description="<%= product.deskripsi %>"
                                     >
                                         Edit
                                     </button>
@@ -237,6 +248,25 @@
             document.getElementById('editDeskripsi').value = deskripsi;
             document.getElementById('editModal').classList.remove('hidden');
         }
+
+        document.querySelectorAll('.edit-product-btn').forEach((button) => {
+            button.addEventListener('click', () => {
+                const data = button.dataset;
+                openEditModal(
+                    data.productId,
+                    data.productName,
+                    data.productCategory,
+                    data.productProcessor,
+                    data.productRam,
+                    data.productStorage,
+                    data.productPrice,
+                    data.productStock,
+                    data.productRating,
+                    data.productSold,
+                    data.productDescription
+                );
+            });
+        });
 
         function closeEditModal() {
             document.getElementById('editModal').classList.add('hidden');

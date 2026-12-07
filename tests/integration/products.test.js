@@ -45,6 +45,18 @@ describe('Integration: API Produk (/api/produk)', () => {
     expect(querySpy.mock.calls[0][1]).toEqual(['Laptop Kuliah', '%asus%']);
   });
 
+  it('GET /api/produk -> memperlakukan payload SQL injection sebagai nilai pencarian', async () => {
+    const payload = "' OR '1'='1";
+    querySpy.mockResolvedValue({ rows: [] });
+
+    const res = await request(app).get('/api/produk').query({ search: payload });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual([]);
+    expect(querySpy.mock.calls[0][0]).not.toContain(payload);
+    expect(querySpy.mock.calls[0][1]).toEqual([`%${payload}%`]);
+  });
+
   it('GET /api/produk -> 500 jika database error', async () => {
     querySpy.mockRejectedValue(new Error('connection refused'));
 
@@ -89,6 +101,47 @@ describe('Integration: API Produk (/api/produk)', () => {
     expect(res.status).toBe(400);
     expect(res.body.status).toBe('fail');
     expect(querySpy).not.toHaveBeenCalled();
+  });
+
+  it('POST /api/produk -> 400 untuk angka terlalu besar atau tipe data salah', async () => {
+    const tooExpensive = await request(app)
+      .post('/api/produk')
+      .send({ ...newProduct, harga: 1e15 });
+    const invalidStock = await request(app)
+      .post('/api/produk')
+      .send({ ...newProduct, stok: 'bukan angka' });
+
+    expect(tooExpensive.status).toBe(400);
+    expect(tooExpensive.body.message).toContain('Harga wajib berupa angka');
+    expect(invalidStock.status).toBe(400);
+    expect(invalidStock.body.message).toContain('Stok wajib berupa bilangan bulat');
+    expect(querySpy).not.toHaveBeenCalled();
+  });
+
+  it('POST /api/produk -> trim spasi tanpa menghapus markup sebagai data', async () => {
+    querySpy.mockResolvedValue({ rows: [{ id: 5, ...newProduct }] });
+    const submitted = {
+      ...newProduct,
+      nama: '  Acer Nitro V15  ',
+      kategori: ' Laptop Gaming ',
+      deskripsi: ' <b>tes</b> '
+    };
+
+    const res = await request(app).post('/api/produk').send(submitted);
+
+    expect(res.status).toBe(201);
+    expect(querySpy.mock.calls[0][1]).toEqual([
+      'Acer Nitro V15',
+      'Laptop Gaming',
+      'Intel Core i5',
+      '16GB',
+      '512GB SSD',
+      12999000,
+      4.5,
+      0,
+      7,
+      '<b>tes</b>'
+    ]);
   });
 
   it('PUT /api/produk/:id -> 200 jika data valid', async () => {

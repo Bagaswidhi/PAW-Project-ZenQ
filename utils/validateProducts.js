@@ -13,30 +13,56 @@ const cleanBody = (body = {}) => {
 };
 
 const isBlank = (v) => v === undefined || v === null || String(v).trim() === '';
+const isNumericInput = (value) =>
+  typeof value === 'number' || (typeof value === 'string' && value.trim() !== '');
+
+const TEXT_LIMITS = {
+  nama: 150,
+  kategori: 50,
+  prosesor: 100,
+  ram: 20,
+  storage: 50
+};
+
+const MAX_PRICE = 9999999999.99;
+const MAX_INTEGER = 2147483647;
 
 // Mengembalikan array pesan error (kosong = valid)
 const validateProduct = (data) => {
   const errors = [];
 
   ['nama', 'kategori', 'prosesor', 'ram', 'storage'].forEach((f) => {
-    if (isBlank(data[f])) errors.push(`Field ${f} wajib diisi`);
+    const value = data[f];
+    if (typeof value !== 'string' || isBlank(value)) {
+      errors.push(`Field ${f} wajib diisi sebagai teks`);
+    } else if (value.length > TEXT_LIMITS[f]) {
+      errors.push(`Field ${f} maksimal ${TEXT_LIMITS[f]} karakter`);
+    }
   });
 
-  if (isBlank(data.harga) || !Number.isFinite(Number(data.harga)) || Number(data.harga) < 0) {
-    errors.push('Harga wajib berupa angka >= 0');
+  const price = isNumericInput(data.harga) ? Number(data.harga) : NaN;
+  if (!Number.isFinite(price) || price < 0 || price > MAX_PRICE) {
+    errors.push(`Harga wajib berupa angka antara 0 sampai ${MAX_PRICE}`);
   }
 
   // stok = 0 adalah nilai valid (stok habis)
-  if (isBlank(data.stok) || !Number.isInteger(Number(data.stok)) || Number(data.stok) < 0) {
-    errors.push('Stok wajib berupa bilangan bulat >= 0');
+  const stock = isNumericInput(data.stok) ? Number(data.stok) : NaN;
+  if (!Number.isInteger(stock) || stock < 0 || stock > MAX_INTEGER) {
+    errors.push(`Stok wajib berupa bilangan bulat antara 0 sampai ${MAX_INTEGER}`);
   }
 
-  if (!isBlank(data.rating) && !(Number(data.rating) >= 0 && Number(data.rating) <= 5)) {
+  const rating = isNumericInput(data.rating) ? Number(data.rating) : NaN;
+  if (!isBlank(data.rating) && (!Number.isFinite(rating) || rating < 0 || rating > 5)) {
     errors.push('Rating harus antara 0 sampai 5');
   }
 
-  if (!isBlank(data.terjual) && (!Number.isInteger(Number(data.terjual)) || Number(data.terjual) < 0)) {
-    errors.push('Terjual harus bilangan bulat >= 0');
+  const sold = isNumericInput(data.terjual) ? Number(data.terjual) : NaN;
+  if (!isBlank(data.terjual) && (!Number.isInteger(sold) || sold < 0 || sold > MAX_INTEGER)) {
+    errors.push(`Terjual harus bilangan bulat antara 0 sampai ${MAX_INTEGER}`);
+  }
+
+  if (!isBlank(data.deskripsi) && typeof data.deskripsi !== 'string') {
+    errors.push('Deskripsi harus berupa teks');
   }
 
   return errors;

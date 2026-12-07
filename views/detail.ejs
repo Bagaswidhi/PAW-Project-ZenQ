@@ -88,7 +88,7 @@
                 <a href="/api/produk/<%= product.id %>" target="_blank" class="w-full sm:w-auto text-center px-6 py-2.5 bg-cyan-500 hover:bg-cyan-600 text-slate-950 font-bold rounded-lg text-sm transition">
                     Lihat Data JSON (API)
                 </a>
-                <button type="button" onclick="askAboutThisProduct('<%= product.nama %>')" class="w-full sm:w-auto text-center px-6 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold rounded-lg text-sm transition flex items-center justify-center gap-2">
+                <button id="askAboutProductBtn" type="button" data-product-name="<%= product.nama %>" class="w-full sm:w-auto text-center px-6 py-2.5 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold rounded-lg text-sm transition flex items-center justify-center gap-2">
                     <span>🤖</span> Tanya AI tentang Laptop Ini
                 </button>
             </div>
@@ -171,6 +171,10 @@
             aiChatInput.value = `Jelaskan kelebihan dan spesifikasi lengkap laptop ${productName}`;
             document.getElementById('aiChatForm').dispatchEvent(new Event('submit', { cancelable: true }));
         }
+
+        document.getElementById('askAboutProductBtn').addEventListener('click', (event) => {
+            askAboutThisProduct(event.currentTarget.dataset.productName);
+        });
 
         function escapeHTML(str) {
             return String(str)

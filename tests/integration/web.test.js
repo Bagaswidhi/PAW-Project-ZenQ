@@ -27,6 +27,23 @@ describe('Integration: Halaman Web', () => {
     expect(res.text).toContain('HP Laptop 14');
   });
 
+  it('GET / -> meng-escape markup produk dan tidak menyisipkannya ke handler JavaScript', async () => {
+    const product = {
+      ...products[0],
+      nama: "Laptop');alert(1);//",
+      deskripsi: '<img src=x onerror=alert(1)>'
+    };
+    querySpy.mockResolvedValue({ rows: [product] });
+
+    const res = await request(app).get('/');
+
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('&lt;img src=x onerror=alert(1)&gt;');
+    expect(res.text).toContain('data-product-name="Laptop&#39;);alert(1);//"');
+    expect(res.text).not.toContain('<img src=x onerror=alert(1)>');
+    expect(res.text).not.toContain('onclick="openEditModal(');
+  });
+
   it('GET /?search= -> kata kunci tetap tampil di input pencarian', async () => {
     querySpy.mockResolvedValue({ rows: [] });
 
@@ -36,6 +53,17 @@ describe('Integration: Halaman Web', () => {
     expect(res.text).toContain('value="macbook"');
   });
 
+  it('GET /?search= -> meng-escape markup yang dicerminkan ke input pencarian', async () => {
+    querySpy.mockResolvedValue({ rows: [] });
+    const payload = '<img src=x onerror=alert(1)>';
+
+    const res = await request(app).get('/').query({ search: payload });
+
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('value="&lt;img src=x onerror=alert(1)&gt;"');
+    expect(res.text).not.toContain(`value="${payload}"`);
+  });
+
   it('GET /produk/:id -> 200 halaman detail', async () => {
     querySpy.mockResolvedValue({ rows: [products[0]] });
 
@@ -43,6 +71,23 @@ describe('Integration: Halaman Web', () => {
 
     expect(res.status).toBe(200);
     expect(res.text).toContain('Lenovo IdeaPad Slim 3');
+  });
+
+  it('GET /produk/:id -> meng-escape input produk pada teks dan atribut', async () => {
+    const product = {
+      ...products[0],
+      nama: "Laptop');alert(1);//",
+      deskripsi: '<img src=x onerror=alert(1)>'
+    };
+    querySpy.mockResolvedValue({ rows: [product] });
+
+    const res = await request(app).get('/produk/1');
+
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('&lt;img src=x onerror=alert(1)&gt;');
+    expect(res.text).toContain('data-product-name="Laptop&#39;);alert(1);//"');
+    expect(res.text).not.toContain('<img src=x onerror=alert(1)>');
+    expect(res.text).not.toContain('onclick="askAboutThisProduct(');
   });
 
   it('GET /produk/:id -> 404 halaman tidak ditemukan', async () => {
@@ -69,6 +114,23 @@ describe('Integration: Halaman Web', () => {
     expect(res.status).toBe(400);
     expect(res.text).toContain('Data tidak valid');
     expect(querySpy).not.toHaveBeenCalled();
+  });
+
+  it('POST /produk/add -> memangkas spasi sebelum menyimpan, tetapi mempertahankan teks markup', async () => {
+    const submitted = {
+      ...newProduct,
+      nama: '  Acer Nitro V15  ',
+      kategori: ' Laptop Gaming ',
+      deskripsi: ' <b>tes</b> '
+    };
+    querySpy.mockResolvedValue({ rows: [{ id: 5, ...submitted }] });
+
+    const res = await request(app).post('/produk/add').type('form').send(submitted);
+
+    expect(res.status).toBe(302);
+    expect(querySpy.mock.calls[0][1][0]).toBe('Acer Nitro V15');
+    expect(querySpy.mock.calls[0][1][1]).toBe('Laptop Gaming');
+    expect(querySpy.mock.calls[0][1][9]).toBe('<b>tes</b>');
   });
 
   it('POST /produk/edit/:id -> redirect jika valid', async () => {
