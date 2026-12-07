@@ -59,14 +59,16 @@ dan halaman web EJS (katalog, detail, 404, tambah/edit/hapus produk).
 
 Perintah: `npm run coverage`
 
-![Hasil Code Coverage](screenshots/coverage.png)
+![Ringkasan hasil unit dan integration test](screenshots/Week12-Coverage1.png)
+![Hasil code coverage](screenshots/Week12-Coverage2.png)
 
 | Metrik | Hasil |
 | :--- | :--- |
-| Statements | 97.24% |
-| Branches | 95.27% |
-| Functions | 95.83% |
-| Lines | 97.42% |
+| Statements | 93.86% |
+| Branches | 89.13% |
+| Functions | 90.90% |
+| Lines | 94.67% |
 
-Bagian yang belum tercakup: blok `app.listen()` di `app.js`, karena saat testing server sengaja
-tidak dijalankan (Supertest memakai objek `app` langsung).
+Verifikasi terbaru: 16 file test lulus (117 test). Bagian yang belum tercakup meliputi blok
+`app.listen()` di `app.js`, satu cabang di `productModel.js`, dan beberapa cabang error/fallback
+di `gemini.service.js`. Kedua screenshot di atas berasal dari hasil pengujian terbaru.
