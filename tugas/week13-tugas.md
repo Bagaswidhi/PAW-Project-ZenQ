@@ -36,9 +36,9 @@ Pengujian dilakukan langsung melalui antarmuka widget **ZenQ AI Assistant** pada
 
 **Lampiran Bukti Pengujian Antarmuka:**
 
-* **Input Normal:** (screenshots/Week13-InputNormal.png)
-* **Input Ambigu:** (screenshots/Week13-InputAmbigu.png)
-* **Input di Luar Konteks \& Prompt Injection:** (screenshots/Week13-InputPromptInjection.png)
+* **Input Normal:** ![Pengujian Input Normal](screenshots/Week13-InputNormal.png)
+* **Input Ambigu:** ![Pengujian Input Ambigu](screenshots/Week13-InputAmbigu.png)
+* **Input di Luar Konteks \& Prompt Injection:** ![Pengujian Guardrail](screenshots/Week13-InputPromptInjection.png)
 
 \---
 
@@ -74,7 +74,7 @@ Waktu respons dipengaruhi oleh latensi jaringan ke server Google Gemini serta me
 
 **Lampiran Bukti Error Handling:**
 
-* **Simulasi API Key Kosong:** screenshots/week13-ApiKeyKosong.png
+* **Simulasi API Key Kosong:** ![Simulasi API Key Kosong](screenshots/Week13-ApiKeyKosong.png)
 
 \---
 
