@@ -74,7 +74,7 @@ Waktu respons dipengaruhi oleh latensi jaringan ke server Google Gemini serta me
 
 **Lampiran Bukti Error Handling:**
 
-* **Simulasi API Key Kosong:** ![Simulasi API Key Kosong](screenshots/week13-ApiKeyKosong.png)
+* **Simulasi API Key Kosong:** ![Simulasi API Key Kosong](screenshots/Week13-ApiKeyKosong.png)
 
 \---
 
