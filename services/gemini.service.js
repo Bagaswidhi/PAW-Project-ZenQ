@@ -159,8 +159,9 @@ const askGemini = async (message, history = []) => {
 
   let lastError;
 
-  for (let i = 0; i < candidateModels.length; i++) {
+for (let i = 0; i < candidateModels.length; i++) {
     const currentModel = candidateModels[i];
+    const startTime = Date.now();
     try {
       const response = await withTimeout(
         ai.models.generateContent({
@@ -175,6 +176,15 @@ const askGemini = async (message, history = []) => {
           }
         }),
         TIMEOUT_MS
+      );
+
+      const latencyMs = Date.now() - startTime;
+      const usage = response && response.usageMetadata ? response.usageMetadata : {};
+      console.log(
+        `[EVAL] Model: ${currentModel} | Latency: ${latencyMs} ms | ` +
+        `promptTokenCount: ${usage.promptTokenCount ?? 'N/A'} | ` +
+        `candidatesTokenCount: ${usage.candidatesTokenCount ?? 'N/A'} | ` +
+        `totalTokenCount: ${usage.totalTokenCount ?? 'N/A'}`
       );
 
       const rawText = response && response.text ? response.text.trim() : '';
