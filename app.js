@@ -9,6 +9,7 @@ const UserModel = require('./models/userModel');
 const apiRoutes = require('./routes/apiRoutes');
 const webRoutes = require('./routes/webRoutes');
 const chatRoutes = require('./routes/chat.routes');
+const { initTelegramBot, stopTelegramBot } = require('./bot/bot');
 
 const app = express();
 
@@ -47,7 +48,9 @@ if (require.main === module) {
     .then(() => console.log('✅ Tabel users siap digunakan'))
     .catch((err) => console.error('⚠️ Gagal inisialisasi tabel users:', err.message));
 
-  app.listen(config.PORT, () => {
+  initTelegramBot();
+
+  const server = app.listen(config.PORT, () => {
     console.log(`========================================`);
     console.log(`🚀 ${config.APP_NAME} Berhasil Dijalankan!`);
     console.log(`🌐 Frontend  : http://localhost:${config.PORT}`);
@@ -56,6 +59,13 @@ if (require.main === module) {
     console.log(`🔌 API Produk: http://localhost:${config.PORT}/api/produk`);
     console.log(`========================================`);
   });
+
+  const shutdown = async () => {
+    await stopTelegramBot();
+    server.close(() => process.exit(0));
+  };
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
 }
 
 module.exports = app;
