@@ -60,6 +60,7 @@ const getProductById = async (req, res) => {
 const createProduct = async (req, res) => {
   try {
     const data = cleanBody(req.body);
+    await notifyProductCreated(newProduct, 'REST API');
     const errors = validateProduct(data);
     if (errors.length > 0) {
       return res.status(400).json({
@@ -107,6 +108,7 @@ const updateProduct = async (req, res) => {
     }
 
     const updatedProduct = await ProductModel.update(id, merged);
+    await notifyProductUpdated(updatedProduct, existing, 'REST API');
 
     res.status(200).json({
       status: "success",
@@ -134,7 +136,7 @@ const deleteProduct = async (req, res) => {
         message: `Produk dengan ID ${id} tidak ditemukan`
       });
     }
-
+    await notifyProductDeleted(deletedProduct, 'REST API');
     res.status(200).json({
       status: "success",
       message: "Produk berhasil dihapus dari database",

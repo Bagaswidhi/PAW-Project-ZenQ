@@ -1,5 +1,10 @@
 const ProductModel = require('../models/productModel');
 const { cleanBody, validateProduct } = require('../utils/validateProducts');
+const {
+  notifyProductCreated,
+  notifyProductUpdated,
+  notifyProductDeleted
+} = require('../services/telegram.service');
 
 const renderHomePage = async (req, res) => {
   try {
@@ -50,7 +55,8 @@ const handleCreateProduct = async (req, res) => {
       return res.status(400).send("Data tidak valid: " + errors.join(', '));
     }
 
-    await ProductModel.create(data);
+    const newProduct = await ProductModel.create(data);
+    await notifyProductCreated(newProduct, 'Web Admin');
     res.redirect('/');
   } catch (error) {
     res.status(500).send("Gagal menambah produk: " + error.message);
@@ -73,7 +79,8 @@ const handleUpdateProduct = async (req, res) => {
       return res.status(400).send("Data tidak valid: " + errors.join(', '));
     }
 
-    await ProductModel.update(id, merged);
+    const updatedProduct = await ProductModel.update(id, merged);
+    await notifyProductUpdated(updatedProduct, existing, 'Web Admin');
     res.redirect('/');
   } catch (error) {
     res.status(500).send("Gagal memperbarui produk: " + error.message);
@@ -83,7 +90,10 @@ const handleUpdateProduct = async (req, res) => {
 const handleDeleteProduct = async (req, res) => {
   try {
     const { id } = req.params;
-    await ProductModel.delete(id);
+    const deletedProduct = await ProductModel.delete(id);
+    if (deletedProduct) {
+      await notifyProductDeleted(deletedProduct, 'Web Admin');
+    }
     res.redirect('/');
   } catch (error) {
     res.status(500).send("Gagal menghapus produk: " + error.message);
