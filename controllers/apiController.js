@@ -1,5 +1,18 @@
 const ProductModel = require('../models/productModel');
 const { cleanBody, validateProduct } = require('../utils/validateUtils');
+const {
+  notifyProductCreated,
+  notifyProductUpdated,
+  notifyProductDeleted
+} = require('../services/telegramService');
+
+const safeNotify = async (notifyFn) => {
+  try {
+    await notifyFn();
+  } catch (err) {
+    console.error('[TELEGRAM] Notifikasi API gagal:', err.message);
+  }
+};
 
 // GET /api/status
 const getStatus = (req, res) => {
@@ -60,7 +73,6 @@ const getProductById = async (req, res) => {
 const createProduct = async (req, res) => {
   try {
     const data = cleanBody(req.body);
-    await notifyProductCreated(newProduct, 'REST API');
     const errors = validateProduct(data);
     if (errors.length > 0) {
       return res.status(400).json({
@@ -70,6 +82,7 @@ const createProduct = async (req, res) => {
     }
 
     const newProduct = await ProductModel.create(data);
+    await safeNotify(() => notifyProductCreated(newProduct, 'REST API'));
     res.status(201).json({
       status: "success",
       message: "Produk berhasil ditambahkan ke database",
@@ -108,7 +121,7 @@ const updateProduct = async (req, res) => {
     }
 
     const updatedProduct = await ProductModel.update(id, merged);
-    await notifyProductUpdated(updatedProduct, existing, 'REST API');
+    await safeNotify(() => notifyProductUpdated(updatedProduct, existing, 'REST API'));
 
     res.status(200).json({
       status: "success",
@@ -136,7 +149,7 @@ const deleteProduct = async (req, res) => {
         message: `Produk dengan ID ${id} tidak ditemukan`
       });
     }
-    await notifyProductDeleted(deletedProduct, 'REST API');
+    await safeNotify(() => notifyProductDeleted(deletedProduct, 'REST API'));
     res.status(200).json({
       status: "success",
       message: "Produk berhasil dihapus dari database",
