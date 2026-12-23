@@ -1,5 +1,5 @@
 const ProductModel = require('../models/productModel');
-const { cleanBody, validateProduct } = require('../utils/validateProducts');
+const { cleanBody, validateProduct } = require('../utils/validateUtils');
 
 // GET /api/status
 const getStatus = (req, res) => {

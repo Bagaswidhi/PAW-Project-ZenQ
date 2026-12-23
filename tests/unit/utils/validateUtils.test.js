@@ -1,7 +1,7 @@
-const { cleanBody, validateProduct } = require('../../../utils/validateProducts');
+const { cleanBody, validateProduct } = require('../../../utils/validateUtils');
 const { newProduct } = require('../../fixtures/products');
 
-describe('utils/validateProducts - cleanBody', () => {
+describe('utils/validateUtils - cleanBody', () => {
   it('menghapus spasi di awal/akhir string', () => {
     expect(cleanBody({ nama: '  Asus  ' })).toEqual({ nama: 'Asus' });
   });
@@ -16,7 +16,7 @@ describe('utils/validateProducts - cleanBody', () => {
   });
 });
 
-describe('utils/validateProducts - validateProduct', () => {
+describe('utils/validateUtils - validateProduct', () => {
   it('data lengkap & benar dianggap valid (tidak ada error)', () => {
     expect(validateProduct(newProduct)).toEqual([]);
   });

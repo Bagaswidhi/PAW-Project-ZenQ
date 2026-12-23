@@ -24,7 +24,7 @@ tests/
 │   ├── controllers/   apiController, chat.controller, webController
 │   ├── models/        productModel (query SQL dengan pool.query di-mock)
 │   ├── services/      gemini.service (client Gemini di-mock)
-│   └── utils/         validateProducts, dateFormatter, filehelper,
+│   └── utils/         validateUtils, dateFormatter, fileHelper,
 │                      loggerMiddleware, validateChatInput
 ├── integration/
 │   ├── products.test.js   request -> route -> logger -> controller -> model -> response

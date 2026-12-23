@@ -26,7 +26,7 @@ Memetakan urutan komunikasi antar-objek saat pelanggan mengirim pertanyaan melal
 ![Sequence Diagram Chat AI](../gambar/SequenceDiagramChatAI.png)
 
 ### B. Sequence Diagram — Autentikasi & Manajemen Produk (Admin)
-Memetakan urutan komunikasi saat **Admin Toko** melakukan proses autentikasi melalui `/login`, verifikasi hak akses sesi oleh *middleware* `requireAdmin`, pembersihan serta validasi input produk melalui `validateProducts`, hingga operasi CRUD ke database PostgreSQL.
+Memetakan urutan komunikasi saat **Admin Toko** melakukan proses autentikasi melalui `/login`, verifikasi hak akses sesi oleh *middleware* `requireAdmin`, pembersihan serta validasi input produk melalui `validateUtils`, hingga operasi CRUD ke database PostgreSQL.
 
 ![Sequence Diagram Admin](../gambar/SequenceDiagramAdmin.png)
 
