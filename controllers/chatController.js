@@ -1,5 +1,5 @@
 // Controller: hanya menerima request & mengirim response. Logika Gemini ada di service.
-const { askGemini } = require('../services/gemini.service');
+const { askGemini } = require('../services/geminiService');
 
 const chat = async (req, res) => {
   try {

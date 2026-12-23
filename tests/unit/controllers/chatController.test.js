@@ -1,11 +1,11 @@
 // Unit test controller chat. Service Gemini di-mock SEBELUM controller di-require,
 // karena controller mengambil fungsi askGemini saat file dimuat.
-const geminiService = require('../../../services/gemini.service');
+const geminiService = require('../../../services/geminiService');
 const askGeminiMock = vi.spyOn(geminiService, 'askGemini');
-const { chat } = require('../../../controllers/chat.controller');
+const { chat } = require('../../../controllers/chatController');
 const { createReq, createRes } = require('../../fixtures/httpMocks');
 
-describe('controllers/chat.controller', () => {
+describe('controllers/chatController', () => {
   beforeEach(() => {
     askGeminiMock.mockReset();
     vi.spyOn(console, 'error').mockImplementation(() => {});

@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const validateChatInput = require('../middlewares/validateChatInput');
-const chatController = require('../controllers/chat.controller');
+const chatController = require('../controllers/chatController');
 
 // POST /api/chat
 router.post('/', validateChatInput, chatController.chat);

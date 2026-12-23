@@ -10,11 +10,11 @@ geminiConfig.ai = { models: { generateContent } };
 geminiConfig.MODEL = 'model-utama';
 geminiConfig.FALLBACK_MODELS = ['model-cadangan'];
 
-const { askGemini, buildSystemInstruction } = require('../../../services/gemini.service');
+const { askGemini, buildSystemInstruction } = require('../../../services/geminiService');
 
 const geminiReply = (obj) => ({ text: JSON.stringify(obj) });
 
-describe('services/gemini.service', () => {
+describe('services/geminiService', () => {
   beforeEach(() => {
     generateContent.mockReset();
     vi.spyOn(ProductModel, 'getAll').mockResolvedValue(products);

@@ -8,7 +8,7 @@ const { attachUserToViews } = require('./middlewares/authMiddleware');
 const UserModel = require('./models/userModel');
 const apiRoutes = require('./routes/apiRoutes');
 const webRoutes = require('./routes/webRoutes');
-const chatRoutes = require('./routes/chat.routes');
+const chatRoutes = require('./routes/chatRoutes');
 const { initTelegramBot, stopTelegramBot } = require('./bot/bot');
 
 const app = express();

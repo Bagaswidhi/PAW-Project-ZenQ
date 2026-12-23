@@ -1,8 +1,8 @@
 const fs = require('fs');
 const path = require('path');
-const { UPLOAD_DIR, removeImage, uploadedPath } = require('../../../utils/filehelper');
+const { UPLOAD_DIR, removeImage, uploadedPath } = require('../../../utils/fileHelper');
 
-describe('utils/filehelper', () => {
+describe('utils/fileHelper', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });

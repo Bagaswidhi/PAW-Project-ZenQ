@@ -6,7 +6,7 @@ const {
   escapeHtml,
   getStockBadge,
   formatProductSummary
-} = require('../../services/telegram.service');
+} = require('../../services/telegramService');
 
 // Helper untuk memecah pesan panjang agar tidak melebihi batas 4096 karakter Telegram
 const sendChunkedLines = async (chatId, header, lines) => {

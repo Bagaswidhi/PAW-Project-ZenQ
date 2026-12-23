@@ -1,5 +1,5 @@
 const { isAdminChat } = require('../../config/telegram');
-const { sendMessage, escapeHtml } = require('../../services/telegram.service');
+const { sendMessage, escapeHtml } = require('../../services/telegramService');
 
 const handleStart = async (msg) => {
   const chatId = msg.chat.id;

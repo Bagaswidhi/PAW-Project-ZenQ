@@ -4,7 +4,7 @@ const request = require('supertest');
 
 // Mock service Gemini SEBELUM app di-require (controller mengambil askGemini saat dimuat),
 // supaya test tidak memanggil API Gemini asli & tidak memakai kuota.
-const geminiService = require('../../services/gemini.service');
+const geminiService = require('../../services/geminiService');
 const askGeminiMock = vi.spyOn(geminiService, 'askGemini');
 const app = require('../../app');
 

@@ -1,6 +1,6 @@
 const { getTelegramBot, getTelegramToken } = require('../config/telegram');
-const { handleStart } = require('./handlers/start.handler');
-const { handleStok, handleCari, handleProdukDetail } = require('./handlers/stok.handler');
+const { handleStart } = require('./handlers/startHandler');
+const { handleStok, handleCari, handleProdukDetail } = require('./handlers/stokHandler');
 
 let pollingStarted = false;
 

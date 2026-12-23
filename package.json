@@ -2,7 +2,7 @@
   "name": "paw-project-zenq",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "app.js",
   "scripts": {
     "start": "nodemon app.js",
     "test": "vitest run",
@@ -30,11 +30,11 @@
     "express-session": "^1.19.0",
     "multer": "^2.5.0",
     "node-telegram-bot-api": "^0.67.0",
-    "nodemon": "^3.1.14",
     "pg": "^8.23.1"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
+    "nodemon": "^3.1.14",
     "supertest": "^7.3.2",
     "vitest": "^5.1.2"
   }
