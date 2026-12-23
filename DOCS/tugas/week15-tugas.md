@@ -130,10 +130,17 @@ npx vitest run --exclude tests/unit/services/openai.service.test.js
 ```
 
 - **Hasil Akhir:** **`Test Files: 15 passed (15)`**, **`Tests: 119 passed (119)`** — seluruh tes unit dan integrasi lulus tanpa error.
+
+![Hasil Vitest Bagian 1](screenshots/week15-vitest-1.png)
+
+![Hasil Vitest Bagian 2](screenshots/week15-vitest-2.png)
+
 - **Verifikasi Endpoint Monitoring (`http://localhost:3000`):**
   - `GET /health` → Status **`200`**, `X-Request-Id: req-6a6c876f577d`, body: `{"status":"ok","uptime_s":280.96}`
   - `GET /ready` → Status **`200`**, `X-Request-Id: req-bbdddae86e9a`, body: `{"status":"ready","database":"connected"}`
   - `GET /api/metrics` → Status **`200`**, mengembalikan ringkasan request, status counts, latensi (`p50`/`p95`/`p99`), dan penggunaan memori (`rss`/`heap_used`/`heap_total`).
+
+![Output Monitoring Health Ready dan Metrics](screenshots/week15-monitoring-log.png)
 - **Catatan Tambahan Diagnosa AI Assistant:** Selama pengujian lokal ditemukan model `gemini-3.8-flash` sempat mengalami timeout (>25 detik) dan `GEMINI_FALLBACK_MODEL` belum diisi di `.env`. Pengujian cepat terhadap API key menunjukkan `gemini-3.1-flash-lite` (1.429 ms) dan `gemini-3.5-flash-lite` (4.838 ms) merespons normal.
 
 ---
@@ -164,6 +171,8 @@ Script pengujian: [`scripts/load-test.js`](../../scripts/load-test.js) (Node.js 
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `/health` | 5.63 ms | 28.5 ms | 33.04 ms | 1798.52 | 200: 200 |
 | `/` | 30.23 ms | 212.65 ms | 413.2 ms | 355.21 | 200: 200 |
+
+![Output Load Testing](screenshots/week15-load-test.png)
 
 ### Snapshot `/api/metrics` (Setelah Load Test + Verifikasi `/health` & `/ready`)
 
