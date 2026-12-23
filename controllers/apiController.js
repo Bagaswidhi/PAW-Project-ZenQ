@@ -6,6 +6,11 @@ const {
   notifyProductDeleted
 } = require('../services/telegramService');
 
+/**
+ * Menjalankan fungsi notifikasi Telegram secara aman tanpa menggagalkan respons HTTP CRUD.
+ * @param {() => Promise<any>} notifyFn - Fungsi async pengirim notifikasi.
+ * @returns {Promise<void>} Promise yang selalu selesai tanpa melempar error ke caller.
+ */
 const safeNotify = async (notifyFn) => {
   try {
     await notifyFn();
@@ -14,7 +19,12 @@ const safeNotify = async (notifyFn) => {
   }
 };
 
-// GET /api/status
+/**
+ * Mengembalikan status kesehatan dasar server API.
+ * @param {import('express').Request} req - Objek HTTP request.
+ * @param {import('express').Response} res - Objek HTTP response.
+ * @returns {void}
+ */
 const getStatus = (req, res) => {
   res.status(200).json({
     status: "success",
@@ -23,7 +33,12 @@ const getStatus = (req, res) => {
   });
 };
 
-// GET /api/produk
+/**
+ * Mengambil seluruh daftar produk dengan dukungan filter query `kategori` dan `search`.
+ * @param {import('express').Request} req - Objek HTTP request.
+ * @param {import('express').Response} res - Objek HTTP response.
+ * @returns {Promise<void>}
+ */
 const getProducts = async (req, res) => {
   try {
     const { kategori, search } = req.query;
@@ -43,7 +58,12 @@ const getProducts = async (req, res) => {
   }
 };
 
-// GET /api/produk/:id
+/**
+ * Mengambil detail satu produk berdasarkan ID.
+ * @param {import('express').Request} req - Objek HTTP request dengan `params.id`.
+ * @param {import('express').Response} res - Objek HTTP response.
+ * @returns {Promise<void>}
+ */
 const getProductById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -69,7 +89,12 @@ const getProductById = async (req, res) => {
   }
 };
 
-// POST /api/produk
+/**
+ * Memvalidasi dan menyimpan produk baru ke database lalu mengirim notifikasi Telegram secara aman.
+ * @param {import('express').Request} req - Objek HTTP request berisi payload produk.
+ * @param {import('express').Response} res - Objek HTTP response.
+ * @returns {Promise<void>}
+ */
 const createProduct = async (req, res) => {
   try {
     const data = cleanBody(req.body);
@@ -97,7 +122,12 @@ const createProduct = async (req, res) => {
   }
 };
 
-// PUT /api/produk/:id
+/**
+ * Memperbarui data produk berdasarkan ID setelah validasi input lalu mengirim notifikasi Telegram.
+ * @param {import('express').Request} req - Objek HTTP request dengan `params.id` dan payload perubahan.
+ * @param {import('express').Response} res - Objek HTTP response.
+ * @returns {Promise<void>}
+ */
 const updateProduct = async (req, res) => {
   try {
     const { id } = req.params;
@@ -137,7 +167,12 @@ const updateProduct = async (req, res) => {
   }
 };
 
-// DELETE /api/produk/:id
+/**
+ * Menghapus produk berdasarkan ID dari database lalu mengirim notifikasi Telegram.
+ * @param {import('express').Request} req - Objek HTTP request dengan `params.id`.
+ * @param {import('express').Response} res - Objek HTTP response.
+ * @returns {Promise<void>}
+ */
 const deleteProduct = async (req, res) => {
   try {
     const { id } = req.params;

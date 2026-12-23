@@ -1,4 +1,9 @@
-// Membersihkan body: string kosong dianggap "tidak diisi" (bukan 0 / teks kosong)
+/**
+ * Membersihkan objek body request dengan memangkas spasi pada string
+ * serta menghapus field bernilai string kosong, `null`, atau `undefined`.
+ * @param {Object<string, any>} [body={}] - Data body mentah dari request HTTP.
+ * @returns {Object<string, any>} Objek data yang telah dibersihkan.
+ */
 const cleanBody = (body = {}) => {
   const out = {};
   for (const [key, value] of Object.entries(body)) {
@@ -27,7 +32,11 @@ const TEXT_LIMITS = {
 const MAX_PRICE = 9999999999.99;
 const MAX_INTEGER = 2147483647;
 
-// Mengembalikan array pesan error (kosong = valid)
+/**
+ * Memvalidasi data produk terhadap aturan field wajib, batas panjang teks, dan rentang numerik.
+ * @param {Object<string, any>} data - Data produk yang sudah dibersihkan.
+ * @returns {string[]} Daftar pesan error validasi (array kosong jika data valid).
+ */
 const validateProduct = (data) => {
   const errors = [];
 

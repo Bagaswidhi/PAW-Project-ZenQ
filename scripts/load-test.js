@@ -7,6 +7,11 @@
  *   node scripts/load-test.js --url=http://localhost:3000 --requests=200 --concurrency=20 --timeout=5000 --endpoints=/health,/
  */
 
+/**
+ * Mem-parsing argumen CLI (`--url`, `--requests`, `--concurrency`, `--timeout`, `--endpoints`).
+ * @param {string[]} argv - Array argumen dari `process.argv.slice(2)`.
+ * @returns {{ url: string, requests: number, concurrency: number, timeout: number, endpoints: string[] }} Konfigurasi load test.
+ */
 const parseArgs = (argv) => {
   const config = {
     url: 'http://localhost:3000',
@@ -38,12 +43,27 @@ const parseArgs = (argv) => {
   return config;
 };
 
+/**
+ * Menghitung nilai persentil dari array latensi yang sudah diurutkan.
+ * @param {number[]} sorted - Array durasi (ms) terurut menaik.
+ * @param {number} p - Persentil target (mis. 50, 95, 99).
+ * @returns {number} Nilai persentil yang dibulatkan 2 desimal.
+ */
 const percentile = (sorted, p) => {
   if (sorted.length === 0) return 0;
   const idx = Math.ceil((p / 100) * sorted.length) - 1;
   return Number(sorted[Math.max(0, Math.min(sorted.length - 1, idx))].toFixed(2));
 };
 
+/**
+ * Menjalankan pengujian beban HTTP pada satu endpoint dengan concurrency tertentu.
+ * @param {string} baseUrl - Base URL server target (tanpa trailing slash).
+ * @param {string} endpoint - Path endpoint yang diuji (diawali `/`).
+ * @param {number} totalRequests - Jumlah total request yang dikirim.
+ * @param {number} concurrency - Jumlah worker paralel maksimum.
+ * @param {number} timeoutMs - Batas waktu per request dalam milidetik.
+ * @returns {Promise<Object>} Ringkasan hasil pengujian (p50, p95, p99, RPS, statusCounts, timeouts, networkErrors).
+ */
 const runEndpointTest = async (baseUrl, endpoint, totalRequests, concurrency, timeoutMs) => {
   const targetUrl = `${baseUrl}${endpoint}`;
   const latencies = [];
@@ -103,6 +123,13 @@ const runEndpointTest = async (baseUrl, endpoint, totalRequests, concurrency, ti
   };
 };
 
+/**
+ * Memformat hitungan status HTTP, timeout, dan network error menjadi string ringkas.
+ * @param {Object<string, number>} statusCounts - Peta kode status HTTP ke jumlah kemunculan.
+ * @param {number} timeouts - Jumlah request timeout.
+ * @param {number} networkErrors - Jumlah kegagalan koneksi jaringan.
+ * @returns {string} Ringkasan status untuk kolom tabel hasil.
+ */
 const formatStatusSummary = (statusCounts, timeouts, networkErrors) => {
   const parts = Object.entries(statusCounts)
     .sort(([a], [b]) => Number(a) - Number(b))

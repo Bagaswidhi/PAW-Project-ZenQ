@@ -1,131 +1,158 @@
 # PAW-Project-ZenQ (ZenQ Store)
 
-> Aplikasi Web Katalog Laptop & Konsultasi Cerdas berbasis **Express.js**, **EJS**, **PostgreSQL**, dan **Google Gemini AI**.  
-> Proyek Tugas Praktikum Mata Kuliah Pengembangan Aplikasi Web (PAW) - Kelompok ZenQ.
+> Aplikasi Web Katalog Laptop & Konsultasi Cerdas berbasis **Express.js 5**, **EJS**, **PostgreSQL**, **Google Gemini AI**, dan **Telegram Bot** (opsional).  
+> Proyek Tugas Praktikum Mata Kuliah Pengembangan Aplikasi Web (PAW) — Kelompok ZenQ.
 
 ---
 
-## 🚀 Fitur Utama Aplikasi
+## Fitur Utama
 
-1. **Katalog Produk Interaktif (Frontend EJS + Tailwind CSS)**:
-   - Menampilkan daftar katalog produk laptop beserta harga, rating, spesifikasi, dan stok.
-   - **Filter Pencarian Keyword** (nama, prosesor, deskripsi).
-   - **Filter Kategori Cepat (Category Pills)**: Laptop Kuliah, Laptop Editing, Laptop Gaming.
-   - Manajemen Produk Lengkap (Create, Read, Update, Delete) melalui Modal responsif.
-   - Halaman **Detail Produk** (`/produk/:id`) dan halaman penanganan **404 Not Found**.
-
-2. **ZenQ AI Assistant Chatbot (Google Gemini & RAG Database)**:
-   - **Floating Action Chat Widget**: Widget chat interaktif yang melayang di pojok kanan bawah halaman.
-   - **Konsultasi Cerdas**: Rekomendasi laptop berbasis data riil katalog dari database PostgreSQL (RAG context).
-   - **Guardrail & Validasi Prompt Injection**: Perlindungan sisi server terhadap upaya jailbreak / manipulasi instruksi sistem.
-   - **Smart Fallback**: Mode mock otomatis saat API key belum diisi atau kuota habis sehingga aplikasi tetap berjalan lancar.
-   - Tombol instan *"Tanya AI tentang Laptop Ini"* pada halaman detail produk.
-
-3. **RESTful API Lengkap**:
-   - Endpoint terstandarisasi JSON untuk integrasi sistem dan pengujian API.
-   - Middleware Logger otomatis yang mencatat method, URL, status code, dan response time.
+1. **Katalog Produk Interaktif (EJS + Tailwind CSS)**:
+   - Menampilkan katalog laptop lengkap dengan harga, rating, spesifikasi, jumlah terjual, dan stok.
+   - Pencarian kata kunci (`?search=`) dan filter kategori (`?kategori=`: Laptop Kuliah, Laptop Editing, Laptop Gaming).
+   - Halaman detail produk (`/produk/:id`) dan halaman `404`.
+2. **Autentikasi & Proteksi Admin (Express Session)**:
+   - Login/logout (`/login`, `/logout`) berbasis sesi menggunakan `express-session` dan tabel `users` PostgreSQL.
+   - Rute CRUD web admin (`/produk/add`, `/produk/edit/:id`, `/produk/delete/:id`) diproteksi middleware `requireAdmin`.
+3. **ZenQ AI Assistant Chatbot (Google Gemini + RAG Katalog)**:
+   - Widget chat melayang yang menjawab pertanyaan berdasarkan data riil katalog PostgreSQL.
+   - Validasi input & guardrail prompt injection (`middlewares/validateChatInput.js`).
+   - Dukungan model cadangan (`GEMINI_FALLBACK_MODEL`) apabila model utama sibuk/timeout.
+4. **REST API Produk & Monitoring Performa**:
+   - Endpoint CRUD JSON `/api/produk` dengan validasi `utils/validateUtils.js` dan notifikasi Telegram aman (`safeNotify`).
+   - Request tracing dengan header **`X-Request-Id`**, log JSON satu baris per request, dan buffer metrik in-memory (`middlewares/loggerMiddleware.js`).
+   - Endpoint monitoring **`GET /health`**, **`GET /ready`**, dan **`GET /api/metrics`**, ditambah `GET /api/status`.
+5. **Integrasi Bot Telegram (Opsional)**:
+   - Aktif otomatis jika `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID` diisi di `.env`.
+   - Mengirim notifikasi CRUD produk dan mendukung perintah bot (`/start`, `/stok`, `/cari`, dll.).
 
 ---
 
-## 📁 Struktur Direktori Proyek
+## Teknologi & Dependency
+
+Sesuai [package.json](package.json) (`type: "commonjs"`, entry point: `app.js`):
+
+- **Runtime dependencies:** `@google/genai`, `dotenv`, `ejs`, `express` (`^5.3.0`), `express-session`, `multer`, `node-telegram-bot-api`, `pg`.
+- **Dev dependencies:** `@vitest/coverage-v8`, `nodemon`, `supertest`, `vitest`.
+
+---
+
+## Struktur Direktori Proyek
 
 ```text
 PAW-Project-ZenQ/
-│
-├── config/               # Konfigurasi aplikasi (appConfig.js, db.js, gemini.js)
-├── controllers/          # Logika controller (apiController.js, chat.controller.js, webController.js)
-├── middlewares/          # Middleware Express (loggerMiddleware.js, validateChatInput.js)
-├── models/               # Model data database (productModel.js)
-├── routes/               # Routing aplikasi (apiRoutes.js, chat.routes.js, webRoutes.js)
-├── services/             # Integrasi pihak ketiga / AI (gemini.service.js)
-├── utils/                # Fungsi utilitas (dateFormatter.js)
-├── views/                # Template tampilan EJS (index.ejs, detail.ejs, 404.ejs)
+├── bot/                  # Integrasi Telegram bot (bot.js, handlers/startHandler.js, handlers/stokHandler.js)
+├── config/               # Konfigurasi appConfig.js, db.js, gemini.js, telegram.js, upload.js
+├── controllers/          # apiController.js, authController.js, chatController.js, webController.js
+├── Database/             # Skema database PostgreSQL (schema.sql)
+├── DOCS/
+│   ├── tugas/            # Laporan praktikum (week11 s.d. week15) dan screenshots/
+│   └── uml/              # Diagram behavioral & structural serta aset gambar UML
+├── middlewares/          # authMiddleware.js, loggerMiddleware.js, uploadMiddleware.js, validateChatInput.js
+├── models/               # productModel.js, userModel.js
+├── routes/               # apiRoutes.js, chatRoutes.js, webRoutes.js
+├── scripts/              # load-test.js (script pengujian beban berbasis Node fetch)
+├── services/             # geminiService.js, telegramService.js
+├── tests/                # Unit & integration testing (Vitest + Supertest)
+├── utils/                # dateFormatter.js, fileHelper.js, formatRupiah.js, validateUtils.js
+├── views/                # Template EJS (index.ejs, detail.ejs, login.ejs, 404.ejs)
 ├── .env.example          # Template konfigurasi environment
-├── .gitignore            # Berkas pengecualian Git
-├── app.js                # Titik masuk utama aplikasi (Entry Point)
-├── package.json          # Konfigurasi dependensi proyek
-├── shcema.sql            # Skema basis data PostgreSQL
-└── README.md             # Dokumentasi proyek
+├── .gitignore            # Pengecualian Git (termasuk .env)
+├── app.js                # Entry point aplikasi Express
+├── package.json          # Dependensi dan script npm
+└── vitest.config.js      # Konfigurasi Vitest & coverage
 ```
 
 ---
 
-## 🔌 Daftar Rute & Endpoint
+## Daftar Endpoint
 
-### 1. Web View (Frontend)
-| Method | Rute | Deskripsi |
-| :--- | :--- | :--- |
-| `GET` | `/` | Halaman utama katalog produk dengan filter pencarian & kategori serta widget AI Chatbot. |
-| `GET` | `/produk/:id` | Halaman detail produk laptop berdasarkan ID. |
-| `POST` | `/produk/add` | Handler penambahan produk baru via form modal. |
-| `POST` | `/produk/edit/:id` | Handler pembaruan data produk via form modal. |
-| `POST` | `/produk/delete/:id` | Handler penghapusan data produk. |
+### Web View & Autentikasi
+| Method | Endpoint | Akses | Deskripsi |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/` | Publik | Halaman katalog produk (mendukung `?search=` dan `?kategori=`). |
+| `GET` | `/produk/:id` | Publik | Halaman detail produk berdasarkan ID. |
+| `GET` / `POST` | `/login` | Publik | Halaman & proses login berbasis session. |
+| `GET` / `POST` | `/logout` | Login | Menghapus session pengguna dan redirect ke `/login`. |
+| `POST` | `/produk/add` | Admin | Menambah produk baru (redirect `/login` jika belum login admin). |
+| `POST` | `/produk/edit/:id` | Admin | Memperbarui data produk. |
+| `POST` | `/produk/delete/:id` | Admin | Menghapus data produk. |
 
-### 2. REST API & AI Chatbot
+### REST API, AI Chatbot & Monitoring
 | Method | Endpoint | Deskripsi |
 | :--- | :--- | :--- |
-| `GET` | `/api/status` | Cek status kesehatan server API. |
-| `GET` | `/api/produk` | Mengambil seluruh data produk (mendukung query `?kategori=...` dan `?search=...`). |
-| `GET` | `/api/produk/:id` | Mengambil data 1 produk berdasarkan ID (200 OK / 404 Not Found). |
-| `POST` | `/api/produk` | Menambahkan data produk baru via REST API. |
-| `PUT` | `/api/produk/:id` | Memperbarui data produk via REST API. |
-| `DELETE` | `/api/produk/:id` | Menghapus data produk via REST API. |
-| `POST` | `/api/chat` | Endpoint AI Chatbot ZenQ Assistant untuk konsultasi laptop. |
-
-#### Contoh Request `POST /api/chat`:
-```json
-{
-  "message": "Rekomendasi laptop untuk mahasiswa kuliah budget 7 jutaan"
-}
-```
-
-#### Contoh Response:
-```json
-{
-  "success": true,
-  "data": {
-    "reply": "Halo! Berikut adalah rekomendasi laptop dari katalog ZenQ Store yang sesuai dengan kebutuhan Anda..."
-  }
-}
-```
+| `GET` | `/health` | Pemeriksaan proses server (`{ status: "ok", uptime_s }`). |
+| `GET` | `/ready` | Pemeriksaan kesiapan database PostgreSQL (`SELECT 1`, 200/503). |
+| `GET` | `/api/metrics` | Ringkasan metrik performa (total request, 5xx, status counts, p50/p95/p99, memori). |
+| `GET` | `/api/status` | Cek status dasar server API. |
+| `GET` | `/api/produk` | Daftar produk (mendukung `?kategori=` dan `?search=`). |
+| `GET` | `/api/produk/:id` | Detail satu produk berdasarkan ID. |
+| `POST` | `/api/produk` | Tambah produk baru via JSON. |
+| `PUT` | `/api/produk/:id` | Perbarui produk berdasarkan ID via JSON. |
+| `DELETE` | `/api/produk/:id` | Hapus produk berdasarkan ID. |
+| `POST` | `/api/chat` | Konsultasi laptop via ZenQ AI Assistant (Google Gemini). |
 
 ---
 
-## 🛠️ Instalasi dan Menjalankan Aplikasi
+## Instalasi & Konfigurasi
 
-### 1. Clone Repository & Install Dependensi
+### 1. Clone & Install Dependensi
 ```bash
 git clone https://github.com/Bagaswidhi/PAW-Project-ZenQ.git
 cd PAW-Project-ZenQ
 npm install
 ```
 
-### 2. Konfigurasi Environment (`.env`)
-Salin file `.env.example` menjadi `.env`:
+### 2. Konfigurasi `.env`
+Salin `.env.example` menjadi `.env`:
 ```bash
 cp .env.example .env
 ```
-Sesuaikan konfigurasi database dan API Key pada file `.env`:
+Sesuaikan variabel sesuai kebutuhan (lihat [`.env.example`](.env.example)):
 ```env
+# Server & Session
 PORT=3000
+SESSION_SECRET=
 
-# Konfigurasi Database PostgreSQL
+# Database PostgreSQL
 DB_USER=postgres
 DB_HOST=localhost
 DB_NAME=zenq_db
-DB_PASSWORD=password_postgres_kamu
+DB_PASSWORD=isi_password_db
 DB_PORT=5432
 
-# Konfigurasi Google Gemini AI
-GEMINI_API_KEY=api_key_gemini_kamu
-GEMINI_MODEL=gemini-2.5-flash
+# Google Gemini AI (opsional — jika kosong, fitur AI tidak aktif)
+GEMINI_API_KEY=isi_api_key_gemini_kamu
+GEMINI_MODEL=gemini-3.1-flash-lite
+GEMINI_FALLBACK_MODEL=gemini-3.5-flash-lite
+
+# Telegram Bot Integration (opsional)
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=
 ```
+*(Model Gemini yang disarankan dapat disesuaikan dengan ketersediaan akun Google AI Studio Anda.)*
 
-### 3. Setup Basis Data PostgreSQL
-Import tabel dan data awal dari file `shcema.sql` ke database `zenq_db` pada PostgreSQL.
+### 3. Setup Database PostgreSQL
+Import skema tabel awal dari **`Database/schema.sql`** ke database `zenq_db`. Tabel `users` akan dibuat otomatis oleh `UserModel.initTable()` saat server pertama kali dijalankan.
 
-### 4. Jalankan Server
+### 4. Menjalankan Server
 ```bash
 npm start
 ```
-Buka browser pada alamat: **http://localhost:3000**
+Akses aplikasi di **http://localhost:3000**.
+
+---
+
+## Pengujian & Load Testing
+
+```bash
+npm test                  # Menjalankan seluruh test Vitest
+npm run test:unit         # Menjalankan unit test
+npm run test:integration  # Menjalankan integration test
+npm run coverage          # Menjalankan test dengan laporan coverage
+```
+
+Untuk load testing terhadap server yang sedang berjalan:
+```bash
+node scripts/load-test.js --url=http://localhost:3000 --requests=200 --concurrency=20 --timeout=5000 --endpoints=/health,/
+```
