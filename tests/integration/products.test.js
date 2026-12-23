@@ -191,10 +191,16 @@ describe('Integration: API Produk (/api/produk)', () => {
     expect(res.status).toBe(404);
   });
 
-  it('logger middleware mencatat setiap request', async () => {
+  it('logger middleware mencatat setiap request dalam format JSON dan header X-Request-Id', async () => {
     const res = await request(app).get('/api/status');
 
     expect(res.status).toBe(200);
-    expect(console.log).toHaveBeenCalledWith(expect.stringContaining('GET /api/status - Status: 200'));
+    expect(res.headers['x-request-id']).toMatch(/^req-[a-f0-9]{12}$/);
+    const parsed = JSON.parse(console.log.mock.calls[0][0]);
+    expect(parsed.request_id).toBe(res.headers['x-request-id']);
+    expect(parsed.method).toBe('GET');
+    expect(parsed.path).toBe('/api/status');
+    expect(parsed.status).toBe(200);
+    expect(typeof parsed.response_time_ms).toBe('number');
   });
 });

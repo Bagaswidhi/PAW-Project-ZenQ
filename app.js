@@ -3,7 +3,9 @@ const express = require('express');
 const path = require('path');
 const session = require('express-session');
 const config = require('./config/appConfig');
+const pool = require('./config/db');
 const loggerMiddleware = require('./middlewares/loggerMiddleware');
+const { getMetricsSummary } = loggerMiddleware;
 const { attachUserToViews } = require('./middlewares/authMiddleware');
 const UserModel = require('./models/userModel');
 const apiRoutes = require('./routes/apiRoutes');
@@ -35,6 +37,33 @@ app.use(attachUserToViews);
 
 // Middleware Logger
 app.use(loggerMiddleware);
+
+// Endpoint Monitoring (Week 15)
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    uptime_s: Number(process.uptime().toFixed(2))
+  });
+});
+
+app.get('/ready', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    res.status(200).json({
+      status: 'ready',
+      database: 'connected'
+    });
+  } catch (err) {
+    res.status(503).json({
+      status: 'not_ready',
+      database: 'disconnected'
+    });
+  }
+});
+
+app.get('/api/metrics', (req, res) => {
+  res.status(200).json(getMetricsSummary());
+});
 
 // Registrasi Routes
 app.use('/api/chat', chatRoutes);
